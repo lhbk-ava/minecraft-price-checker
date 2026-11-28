@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>正版 Minecraft 价格查询工具 · 全球版</title>
+<style>
+  :root {
+    --grass:#5a9e3f; --grass-dark:#3d6e2a; --dirt:#8b5a2b; --gold:#f2c14e;
+    --bg:#0f160f; --panel:#1b261b; --text:#eef5e9; --muted:#9fb49a;
+    --red:#e05252; --green:#7ed957; --border:rgba(255,255,255,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);
+    background:radial-gradient(1200px 600px at 15% -10%,rgba(90,158,63,.18),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(242,193,78,.08),transparent 55%),var(--bg);
+    padding:28px 16px 60px}
+  .wrap{max-width:1180px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
+  .logo{display:inline-flex;align-items:center;gap:12px;font-size:12px;letter-spacing:2px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:6px 14px;background:rgba(255,255,255,.03)}
+  .logo .cube{width:16px;height:16px;border-radius:3px;background:linear-gradient(135deg,var(--grass) 0 48%,var(--dirt) 48% 100%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+  h1{font-size:clamp(24px,5vw,38px);margin:14px 0 8px;line-height:1.2}
+  h1 span{color:var(--green)}
+  .sub{color:var(--muted);font-size:13px;margin:0}
+
+  .tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+  .tab{flex:1;min-width:120px;text-align:center;padding:11px 8px;cursor:pointer;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--muted);font-size:14px;font-weight:600;user-select:none;transition:.18s}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:var(--grass);color:#fff;border-color:var(--grass)}
+  .card{background:linear-gradient(180deg,var(--panel),#162016);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  label{display:block;font-size:12px;color:var(--muted);margin:0 0 8px;letter-spacing:.5px}
+  select,input,input[type=text]{width:100%;padding:12px 14px;border-radius:10px;background:#222;color:var(--text);border:1px solid var(--border);font-size:15px;outline:none}
+  select:focus,input:focus{border-color:var(--grass)}
+  .btn{width:100%;margin-top:16px;padding:14px 18px;border:none;border-radius:12px;cursor:pointer;background:linear-gradient(180deg,var(--grass),var(--grass-dark));color:#fff;font-size:16px;font-weight:700;box-shadow:0 6px 0 #2c4d20,0 10px 24px rgba(0,0,0,.35);transition:transform .1s,box-shadow .1s}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #2c4d20}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .btn.sm{margin-top:0;width:auto;padding:9px 14px;font-size:13px;box-shadow:0 4px 0 #2c4d20}
+  .btn.ghost{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--border);box-shadow:none}
+  .btn.ghost:active{transform:none}
+  .btn.gold{background:linear-gradient(180deg,#e8b93f,#c99a25);color:#2a2005;box-shadow:0 6px 0 #8c6a15}
+
+  .result{display:none}.result.show{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .price-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .title{font-size:18px;font-weight:700}
+  .edition{color:var(--muted);font-size:13px;margin-top:4px}
+  .badge{font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(126,217,87,.12);color:var(--green);border:1px solid rgba(126,217,87,.25);white-space:nowrap}
+  .badge.warn{background:rgba(242,193,78,.12);color:var(--gold);border-color:rgba(242,193,78,.3)}
+  .price{font-size:clamp(38px,8vw,60px);font-weight:800;letter-spacing:-1px;margin:18px 0 4px;color:#fff;line-height:1}
+  .meta{font-size:12px;color:var(--muted);line-height:1.9;margin-top:14px}
+  .meta b{color:#cdd9c6;font-weight:600}
+  .cny{font-size:15px;color:var(--gold);margin-top:8px;font-weight:600}
+  .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .actions a,.actions button{flex:1;min-width:140px;text-align:center;text-decoration:none;padding:11px 14px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);cursor:pointer}
+  .actions a.primary{background:var(--gold);color:#2a2005;border-color:var(--gold)}
+  .note{font-size:12px;color:var(--muted);line-height:1.8;background:rgba(242,193,78,.06);border:1px solid rgba(242,193,78,.18);border-radius:10px;padding:12px 14px;margin-top:16px}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .toolbar input[type=text]{flex:1;min-width:160px;padding:10px 12px;font-size:14px}
+  .toolbar select{width:auto;min-width:150px;padding:10px 12px;font-size:14px}
+  .tablewrap{overflow-x:auto;max-height:560px;overflow-y:auto;border:1px solid var(--border);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+  th{color:var(--muted);font-size:12px;font-weight:600;position:sticky;top:0;background:#1b261b;z-index:1}
+  td.price-cell{font-weight:700;color:var(--green)}
+  td.cny-cell{color:var(--gold)}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .up{color:var(--red);font-weight:700}.down{color:var(--green);font-weight:700}.flat{color:var(--muted)}
+  .rank{color:var(--muted);width:28px}
+
+  .progress{display:none;margin:16px 0}
+  .progress.show{display:block}
+  .progress-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--grass),var(--gold));transition:width .25s}
+  .progress-text{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
+  .loading{display:none;text-align:center;padding:26px;color:var(--muted)}
+  .loading.show{display:block}
+  .spinner{width:28px;height:28px;border-radius:50%;margin:0 auto 10px;border:3px solid rgba(255,255,255,.12);border-top-color:var(--grass);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .error{display:none;background:rgba(224,82,82,.1);border:1px solid rgba(224,82,82,.3);color:#ffb3b3;padding:14px;border-radius:10px;font-size:13px;line-height:1.7;margin-top:14px}
+  .error.show{display:block}
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .stat{flex:1;min-width:130px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .stat .k{font-size:11px;color:var(--muted)}
+  .stat .v{font-size:22px;font-weight:800;margin-top:4px;color:var(--green)}
+  .stat .v.gold{color:var(--gold)}
+  footer{text-align:center;color:var(--muted);font-size:12px;line-height:1.9;margin-top:24px}
+  footer a{color:var(--green)}
+  .hidden{display:none!important}
+  .empty{text-align:center;padding:36px;color:var(--muted);font-size:14px}
+  .fallback{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;
+    background:#2a3524;border:1px solid var(--grass);border-radius:12px;padding:12px 16px;
+    box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:13px;align-items:center;gap:14px;max-width:calc(100vw - 32px)}
+  .fallback.show{display:flex}
+  .fallback button{white-space:nowrap;padding:8px 12px;border:none;border-radius:8px;background:var(--grass);color:#fff;font-weight:600;cursor:pointer;font-size:13px}
+  @media(max-width:640px){.tabs .tab{min-width:calc(50% - 3px)}.card{padding:16px}.fallback{flex-direction:column;gap:10px;text-align:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="cube"></span> OFFICIAL PRICE CHECKER · GLOBAL</div>
+    <h1>正版 <span>Minecraft</span> 全球价格查询</h1>
+    <p class="sub">微软官方数据 · 242 个地区 · 历史追踪 · 一键导出表格</p>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="single" onclick="switchTab('single')">单区查询</div>
+    <div class="tab" data-tab="multi" onclick="switchTab('multi')">多区比价</div>
+    <div class="tab" data-tab="global" onclick="switchTab('global')">全球价格</div>
+    <div class="tab" data-tab="history" onclick="switchTab('history')">历史记录</div>
+  </div>
+
+  <div class="card" id="panel-single">
+    <label>选择地区 / 商店区域</label>
+    <select id="regionSelect"></select>
+    <button class="btn" id="btn-single" onclick="querySingle()">🔍 一键获取正版价格</button>
+  </div>
+
+  <div class="card hidden" id="panel-multi">
+    <label>选择要对比的地区</label>
+    <div id="regionChecks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:6px"></div>
+    <div class="toolbar" style="margin-top:14px">
+      <button class="btn ghost sm" onclick="selectChecks(true)">全选热门</button>
+      <button class="btn ghost sm" onclick="selectChecks(false)">清空选择</button>
+    </div>
+    <button class="btn" id="btn-multi" onclick="queryMulti()">🌍 对比所选地区价格</button>
+  </div>
+
+  <div class="card hidden" id="panel-global">
+    <div class="note" style="margin-top:0;margin-bottom:16px">将并发查询微软商店支持的 <b>242 个地区</b>，约需 20–40 秒。价格以各地区本地货币标价，并折合人民币供参考。</div>
+    <button class="btn" id="btn-global" onclick="queryGlobal()">🌐 一键查询全球 242 个地区</button>
+    <div class="progress" id="globalProgress">
+      <div class="progress-bar"><div class="progress-fill" id="globalProgressFill"></div></div>
+      <div class="progress-text" id="globalProgressText"></div>
+    </div>
+    <div id="globalResult" class="hidden" style="margin-top:18px">
+      <div class="stats" id="globalStats"></div>
+      <div class="toolbar">
+        <input type="text" id="globalSearch" placeholder="🔎 搜索地区名称或代码…" oninput="renderGlobalTable()" />
+        <select id="globalSort" onchange="renderGlobalTable()">
+          <option value="cny-asc">折合人民币 ↑</option>
+          <option value="cny-desc">折合人民币 ↓</option>
+          <option value="name">地区名称</option>
+          <option value="code">地区代码</option>
+        </select>
+        <button class="btn gold sm" onclick="exportCSV('global')">⬇️ 导出表格</button>
+      </div>
+      <div class="tablewrap" style="max-height:600px">
+        <table>
+          <thead><tr><th class="nosort">#</th><th>地区</th><th>代码</th><th>官方标价</th><th>折合人民币</th><th>数据更新</th></tr></thead>
+          <tbody id="globalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="panel-history">
+    <div class="note" style="margin-top:0;margin-bottom:16px">每次查询都会自动记录到此设备（浏览器本地存储）。再次查询同一地区时，会显示与上次相比的价格涨跌。</div>
+    <div class="toolbar">
+      <select id="historyFilter" onchange="renderHistory()"><option value="all">全部记录</option></select>
+      <button class="btn gold sm" onclick="exportCSV('history')">⬇️ 导出历史表格</button>
+      <button class="btn ghost sm" onclick="clearHistory()">🗑️ 清空历史</button>
+    </div>
+    <div id="historyResult">
+      <div class="stats" id="historyStats"></div>
+      <div class="tablewrap" style="max-height:600px">
+        <table>
+          <thead><tr><th>查询时间</th><th>地区</th><th>官方标价</th><th>折合人民币</th><th>较上次</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card result" id="resultCard">
+    <div class="price-head">
+      <div>
+        <div class="title" id="rTitle">Minecraft: Java & Bedrock Edition for PC</div>
+        <div class="edition" id="rEdition"></div>
+      </div>
+      <div class="badge" id="rBadge">官方定价</div>
+    </div>
+    <div class="price" id="rPrice">--</div>
+    <div class="cny" id="rCNY"></div>
+    <div class="meta" id="rMeta"></div>
+    <div class="actions">
+      <a class="primary" id="rBuy" href="#" target="_blank" rel="noopener">前往微软商店购买 →</a>
+      <button onclick="copySingle()">📋 复制价格信息</button>
+    </div>
+    <div class="note" id="rNote"></div>
+  </div>
+
+  <div class="card" id="multiCard" style="display:none">
+    <div class="toolbar"><div class="title">多地区价格对比</div><button class="btn gold sm" onclick="exportCSV('multi')" style="margin-left:auto">⬇️ 导出表格</button></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>地区</th><th>官方标价</th><th>折合人民币</th><th>数据更新</th></tr></thead>
+        <tbody id="multiBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" id="statusCard" style="display:none">
+    <div class="loading" id="loading"><div class="spinner"></div><span id="loadingText">正在向微软官方接口查询，请稍候…</span></div>
+    <div class="error" id="error"></div>
+  </div>
+
+  <div class="fallback" id="downloadFallback">
+    <span>文件已开始下载。若浏览器未响应，可复制表格内容直接粘贴到 Excel / WPS：</span>
+    <button id="copyTSVBtn" onclick="copyTSV()">📋 复制表格内容</button>
+  </div>
+
+  <footer>
+    数据来源：<a href="https://displaycatalog.mp.microsoft.com" target="_blank" rel="noopener">Microsoft Display Catalog API</a> · 汇率：<a href="https://open.er-api.com" target="_blank" rel="noopener">ExchangeRate-API</a><br />
+    价格为官方标价，未含税费，可能随促销变动；折合人民币仅供参考。最终以官方商店结算页为准。本工具不售卖游戏。
+  </footer>
+</div>
+
+<script>
+  const PRODUCT_ID = "9NXP44L49SHJ";
+  const API = "https://displaycatalog.mp.microsoft.com/v7.0/products";
+  const RATE_API = "https://open.er-api.com/v6/latest/USD";
+  const HISTORY_KEY = "mc_price_history_v1";
+
+  const ALL_MARKETS = "US,DZ,AR,AU,AT,BH,BD,BE,BR,BG,CA,CL,CN,CO,CR,HR,CY,CZ,DK,EG,EE,FI,FR,DE,GR,GT,HK,HU,IS,IN,ID,IQ,IE,IL,IT,JP,JO,KZ,KE,KW,LV,LB,LI,LT,LU,MY,MT,MR,MX,MA,NL,NZ,NG,NO,OM,PK,PE,PH,PL,PT,QA,RO,RU,SA,RS,SG,SK,SI,ZA,KR,ES,SE,CH,TW,TH,TT,TN,TR,UA,AE,GB,VN,YE,LY,LK,UY,VE,AF,AX,AL,AS,AO,AI,AQ,AG,AM,AW,BO,BQ,BA,BW,BV,IO,BN,BF,BI,KH,CM,CV,KY,CF,TD,TL,DJ,DM,DO,EC,SV,GQ,ER,ET,FK,FO,FJ,GF,PF,TF,GA,GM,GE,GH,GI,GL,GD,GP,GU,GG,GN,GW,GY,HT,HM,HN,AZ,BS,BB,BY,BZ,BJ,BM,BT,KM,CG,CD,CK,CX,CC,CI,CW,JM,SJ,JE,KI,KG,LA,LS,LR,MO,MK,MG,MW,IM,MH,MQ,MU,YT,FM,MD,MN,MS,MZ,MM,NA,NR,NP,MV,ML,NC,NI,NE,NU,NF,PW,PS,PA,PG,PY,RE,RW,BL,MF,WS,ST,SN,MP,PN,SX,SB,SO,SC,SL,GS,SH,KN,LC,PM,VC,TJ,TZ,TG,TK,TO,TM,TC,TV,UM,UG,VI,VG,WF,EH,ZM,ZW,UZ,VU,SR,SZ,AD,MC,SM,ME,VA".split(",");
+
+  const HOT = ["CN","US","HK","TW","JP","KR","GB","DE","FR","SG","AU","CA"];
+  const SANE = {CNY:[50,200],USD:[15,60],JPY:[2500,8000],GBP:[15,60],EUR:[15,60],HKD:[150,500],TWD:[600,2000],KRW:[30000,100000],SGD:[25,90],AUD:[25,90],CAD:[25,90],BRL:[60,200],INR:[2000,6000],NGN:[30000,80000],EGP:[1000,4000],ZAR:[300,1000],RUB:[1500,5000],AED:[80,200]};
+
+  let rates = {}, lastSingle = null, globalRows = [], multiRows = [], nameFormatter = null;
+  try { nameFormatter = new Intl.DisplayNames(["zh-CN"], { type: "region" }); } catch(e) {}
+
+  function regionName(code) {
+    if (!nameFormatter) return code;
+    try { const n = nameFormatter.of(code); return n && n !== code ? n : code; } catch(e) { return code; }
+  }
+  function regionLabel(code) {
+    const special = {CN:"中国大陆",HK:"中国香港",TW:"中国台湾",MO:"中国澳门"};
+    return special[code] || regionName(code);
+  }
+
+  function init() {
+    const sel = document.getElementById("regionSelect");
+    [...HOT, ...ALL_MARKETS.filter(c=>!HOT.includes(c))].forEach(code => {
+      const o=document.createElement("option"); o.value=code;
+      o.textContent=`${regionLabel(code)} (${code})`; if(code==="CN") o.selected=true; sel.appendChild(o);
+    });
+    const box=document.getElementById("regionChecks");
+    HOT.forEach(code=>{
+      const label=document.createElement("label");
+      label.style.cssText="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer";
+      const cb=document.createElement("input"); cb.type="checkbox"; cb.value=code; cb.checked=true; cb.style.cssText="width:auto";
+      label.appendChild(cb); label.appendChild(document.createTextNode(`${regionLabel(code)} (${code})`)); box.appendChild(label);
+    });
+    loadRates();
+    refreshHistoryUI();
+  }
+
+  async function loadRates() {
+    try { const r = await fetch(RATE_API); const d = await r.json(); if (d && d.rates) rates = d.rates; } catch(e) {}
+  }
+  function toCNY(amount, currency) {
+    const u = rates[currency], c = rates["CNY"];
+    if (!u || !c || !u) return null;
+    return amount / u * c;
+  }
+  function fmtCNY(v) { return v==null ? "—" : "≈ ¥"+v.toFixed(2); }
+  function fmtMoney(amount, currency, code) {
+    const lang = (code==="CN"?"zh-CN":code==="JP"?"ja-JP":code==="HK"?"zh-HK":code==="TW"?"zh-TW":"en-US");
+    try { return new Intl.NumberFormat(lang,{style:"currency",currency}).format(amount); }
+    catch(e){ return `${currency} ${amount.toFixed(2)}`; }
+  }
+  function fmtDate(s){ if(!s)return"—"; const d=new Date(s); return isNaN(d)?s:d.toLocaleString("zh-CN",{hour12:false}); }
+  function buyLink(code){ return `https://apps.microsoft.com/detail/${PRODUCT_ID}?hl=en-us&gl=${code}`; }
+  function isSuspicious(r){ const s=SANE[r.currency]; return s && (r.list<s[0]||r.list>s[1]); }
+
+  function switchTab(tab) {
+    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));
+    ["single","multi","global","history"].forEach(t=>document.getElementById("panel-"+t).classList.toggle("hidden",t!==tab));
+    clearStatus();
+    if(tab==="history"){ refreshHistoryUI(); }
+  }
+  function setLoading(on, text) {
+    document.getElementById("loading").classList.toggle("show", on);
+    document.getElementById("loadingText").textContent = text || "正在向微软官方接口查询，请稍候…";
+    document.getElementById("statusCard").style.display = on ? "block" : "none";
+    ["single","multi","global"].forEach(t=>document.getElementById("btn-"+t).disabled=on);
+  }
+  function showError(msg) {
+    const e=document.getElementById("error"); e.textContent="⚠️ "+msg; e.classList.add("show");
+    document.getElementById("statusCard").style.display="block";
+  }
+  function clearStatus() {
+    document.getElementById("statusCard").style.display="none";
+    document.getElementById("error").classList.remove("show");
+    document.getElementById("loading").classList.remove("show");
+  }
+
+  async function fetchRegion(code) {
+    const url=`${API}?bigIds=${PRODUCT_ID}&market=${code}&languages=en-US,en,neutral`;
+    const resp=await fetch(url,{headers:{"Accept":"application/json"}});
+    if(!resp.ok) throw new Error("HTTP "+resp.status);
+    const data=await resp.json();
+    const p=(data.Products||[])[0];
+    if(!p) throw new Error("该地区未找到此产品");
+    const cands=[];
+    (p.DisplaySkuAvailabilities||[]).forEach(ds=>{
+      (ds.Availabilities||[]).forEach(av=>{
+        const pr=(av.OrderManagementData||{}).Price||{};
+        const list=Number(pr.ListPrice||0);
+        if(list>0) cands.push({list,msrp:Number(pr.MSRP||0),currency:pr.CurrencyCode||""});
+      });
+    });
+    if(!cands.length) throw new Error("该地区暂未标价");
+    cands.sort((a,b)=>b.list-a.list);
+    return {code, ...cands[0], title:(p.LocalizedProperties&&p.LocalizedProperties[0]&&p.LocalizedProperties[0].ProductTitle)||"Minecraft",
+      lastModified:p.LastModifiedDate||""};
+  }
+
+  function getHistory(){ try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]")}catch(e){return[]} }
+  function saveHistory(rows) {
+    const now=Date.now(), prev=getHistory();
+    const arr=[...rows.map(r=>({t:now,code:r.code,currency:r.currency,list:r.list,cny:toCNY(r.list,r.currency)})),...prev].slice(0,3000);
+    try{localStorage.setItem(HISTORY_KEY,JSON.stringify(arr))}catch(e){}
+    return arr;
+  }
+  function lastPriceBefore(code, t) {
+    const h=getHistory().filter(x=>x.code===code && x.t<t);
+    return h.length?h[0]:null;
+  }
+  function clearHistory(){ if(confirm("确定清空所有历史记录吗？此操作不可撤销。")){ localStorage.removeItem(HISTORY_KEY); refreshHistoryUI(); } }
+
+  async function querySingle(){
+    clearStatus(); setLoading(true);
+    const code=document.getElementById("regionSelect").value;
+    try{
+      const r=await fetchRegion(code); lastSingle=r; saveHistory([r]);
+      document.getElementById("resultCard").classList.add("show");
+      document.getElementById("rTitle").textContent=r.title;
+      document.getElementById("rEdition").textContent=`${regionLabel(code)} (${code}) · Java 版 + 基岩版 · PC 合集`;
+      document.getElementById("rPrice").textContent=fmtMoney(r.list,r.currency,code);
+      document.getElementById("rCNY").textContent=fmtCNY(toCNY(r.list,r.currency));
+      const badge=document.getElementById("rBadge"), susp=isSuspicious(r);
+      badge.textContent=susp?"价格异常 · 请核实":"微软官方实时定价"; badge.classList.toggle("warn",susp);
+      const disc=r.msrp>r.list?` · 原价 ${fmtMoney(r.msrp,r.currency,code)}`:"";
+      document.getElementById("rMeta").innerHTML=`地区：<b>${regionLabel(code)} (${code})</b>　货币：<b>${r.currency}</b>${disc}<br>数据更新：<b>${fmtDate(r.lastModified)}</b>　查询时间：<b>${new Date().toLocaleString("zh-CN",{hour12:false})}</b>`;
+      document.getElementById("rBuy").href=buyLink(code);
+      document.getElementById("rNote").innerHTML=susp
+        ?"⚠️ <b>注意：</b>该地区标价明显偏离常见区间，可能是促销或区域定价异常，请到官方商店核实后再购买。"
+        :"该价格为微软官方接口返回的当前标价，未含结算税费，可能随促销变动，请以官方商店结算页为准。";
+    }catch(e){showError(`查询「${regionLabel(code)}」失败：${e.message}，请检查网络后重试。`)}
+    finally{setLoading(false)}
+  }
+  function copySingle(){
+    if(!lastSingle)return; const r=lastSingle;
+    const txt=`正版 Minecraft 价格（微软官方）\n地区：${regionLabel(r.code)} (${r.code})\n售价：${fmtMoney(r.list,r.currency,r.code)}\n折合人民币：${fmtCNY(toCNY(r.list,r.currency))}\n数据更新：${fmtDate(r.lastModified)}\n官方购买：${buyLink(r.code)}`;
+    navigator.clipboard.writeText(txt).then(()=>{const b=event.target,o=b.textContent;b.textContent="✅ 已复制";setTimeout(()=>b.textContent=o,1500)}).catch(()=>alert("复制失败"));
+  }
+
+  function selectChecks(on){ document.querySelectorAll("#regionChecks input").forEach(c=>c.checked=on); }
+
+  async function queryMulti(){
+    clearStatus(); setLoading(true,"正在并行查询所选地区…");
+    const codes=[...document.querySelectorAll("#regionChecks input:checked")].map(c=>c.value);
+    if(!codes.length){setLoading(false);showError("请至少选择一个地区");return}
+    try{
+      const res=await Promise.all(codes.map(async code=>{try{return await fetchRegion(code)}catch(e){return{code,error:e.message}}}));
+      multiRows=res; saveHistory(res.filter(r=>!r.error));
+      const body=document.getElementById("multiBody"); body.innerHTML="";
+      res.forEach(r=>{
+        const tr=document.createElement("tr");
+        if(r.error) tr.innerHTML=`<td>${regionLabel(r.code)} (${r.code})</td><td colspan="3" style="color:var(--muted)">失败：${r.error}</td>`;
+        else tr.innerHTML=`<td>${regionLabel(r.code)} (${r.code})${isSuspicious(r)?" ⚠️":""}</td><td class="price-cell">${fmtMoney(r.list,r.currency,r.code)}</td><td class="cny-cell">${fmtCNY(toCNY(r.list,r.currency))}</td><td style="color:var(--muted)">${fmtDate(r.lastModified)}</td>`;
+        body.appendChild(tr);
+      });
+      document.getElementById("multiCard").style.display="block";
+      document.getElementById("multiCard").scrollIntoView({behavior:"smooth",block:"nearest"});
+    }finally{setLoading(false)}
+  }
+
+  async function queryGlobal(){
+    clearStatus(); setLoading(true,"正在查询全球 242 个地区…");
+    document.getElementById("globalResult").classList.add("hidden");
+    document.getElementById("globalProgress").classList.add("show");
+    const fill=document.getElementById("globalProgressFill"), txt=document.getElementById("globalProgressText");
+    let done=0, ok=0; const results=[]; const batch=12;
+    for(let i=0;i<ALL_MARKETS.length;i+=batch){
+      const slice=ALL_MARKETS.slice(i,i+batch);
+      const res=await Promise.all(slice.map(async code=>{try{return await fetchRegion(code)}catch(e){return{code,error:e.message}}}));
+      res.forEach(r=>{ results.push(r); if(!r.error)ok++; });
+      done+=slice.length;
+      fill.style.width=(done/ALL_MARKETS.length*100).toFixed(1)+"%";
+      txt.textContent=`已查询 ${done} / ${ALL_MARKETS.length} 个地区 · 成功 ${ok}`;
+    }
+    globalRows=results; saveHistory(results.filter(r=>!r.error));
+    setLoading(false);
+    document.getElementById("globalProgress").classList.remove("show");
+    document.getElementById("globalResult").classList.remove("hidden");
+    const priced=results.filter(r=>!r.error);
+    const cnyVals=priced.map(r=>toCNY(r.list,r.currency)).filter(v=>v!=null);
+    const min=Math.min(...cnyVals), max=Math.max(...cnyVals);
+    document.getElementById("globalStats").innerHTML=
+      `<div class="stat"><div class="k">查询地区</div><div class="v">${results.length}</div></div>`+
+      `<div class="stat"><div class="k">成功获取</div><div class="v">${priced.length}</div></div>`+
+      `<div class="stat"><div class="k">最低折合价</div><div class="v">¥${min.toFixed(2)}</div></div>`+
+      `<div class="stat"><div class="k">最高折合价</div><div class="v gold">¥${max.toFixed(2)}</div></div>`;
+    renderGlobalTable();
+    document.getElementById("globalResult").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+
+  function renderGlobalTable(){
+    const q=(document.getElementById("globalSearch").value||"").trim().toLowerCase();
+    const sort=document.getElementById("globalSort").value;
+    let rows=globalRows.filter(r=>!r.error);
+    if(q) rows=rows.filter(r=>r.code.toLowerCase().includes(q)||regionLabel(r.code).toLowerCase().includes(q)||regionName(r.code).toLowerCase().includes(q));
+    rows=rows.map(r=>({...r,_cny:toCNY(r.list,r.currency)}));
+    rows.sort((a,b)=>{
+      if(sort==="cny-asc") return (a._cny??1e12)-(b._cny??1e12);
+      if(sort==="cny-desc") return (b._cny??-1)-(a._cny??-1);
+      if(sort==="code") return a.code.localeCompare(b.code);
+      return regionLabel(a.code).localeCompare(regionLabel(b.code),"zh-CN");
+    });
+    const body=document.getElementById("globalBody"); body.innerHTML="";
+    rows.forEach((r,i)=>{
+      const tr=document.createElement("tr");
+      tr.innerHTML=`<td class="rank">${i+1}</td><td>${regionLabel(r.code)}</td><td style="color:var(--muted)">${r.code}</td>`+
+        `<td class="price-cell">${fmtMoney(r.list,r.currency,r.code)}</td><td class="cny-cell">${fmtCNY(r._cny)}</td><td style="color:var(--muted)">${fmtDate(r.lastModified)}</td>`;
+      body.appendChild(tr);
+    });
+    if(!rows.length) body.innerHTML=`<tr><td colspan="6" class="empty">没有匹配的结果</td></tr>`;
+  }
+
+  function refreshHistoryUI(){
+    const hist=getHistory();
+    const sel=document.getElementById("historyFilter");
+    const codes=[...new Set(hist.map(h=>h.code))];
+    const cur=sel.value;
+    sel.innerHTML='<option value="all">全部地区</option>'+codes.map(c=>`<option value="${c}">${regionLabel(c)} (${c})</option>`).join("");
+    if(codes.includes(cur)) sel.value=cur;
+    document.getElementById("historyStats").innerHTML=
+      `<div class="stat"><div class="k">记录总数</div><div class="v">${hist.length}</div></div>`+
+      `<div class="stat"><div class="k">覆盖地区</div><div class="v">${codes.length}</div></div>`+
+      `<div class="stat"><div class="k">最新记录</div><div class="v gold" style="font-size:14px">${hist.length?fmtDate(hist[0].t):"—"}</div></div>`;
+    renderHistory();
+  }
+
+  function renderHistory(){
+    const hist=getHistory();
+    const filter=document.getElementById("historyFilter").value;
+    const rows=(filter==="all"?hist:hist.filter(h=>h.code===filter)).slice(0,300);
+    const body=document.getElementById("historyBody"); body.innerHTML="";
+    rows.forEach(h=>{
+      const prev=lastPriceBefore(h.code,h.t);
+      let chg='<span class="flat">—</span>';
+      if(prev && prev.currency===h.currency && prev.list>0){
+        const d=h.list-prev.list, pct=d/prev.list*100;
+        if(Math.abs(d)<0.005) chg='<span class="flat">持平</span>';
+        else chg=`<span class="${d>0?'up':'down'}">${d>0?'▲':'▼'} ${fmtMoney(Math.abs(d),h.currency,h.code)} (${Math.abs(pct).toFixed(1)}%)</span>`;
+      }
+      const tr=document.createElement("tr");
+      tr.innerHTML=`<td style="color:var(--muted)">${fmtDate(h.t)}</td><td>${regionLabel(h.code)} (${h.code})</td>`+
+        `<td class="price-cell">${fmtMoney(h.list,h.currency,h.code)}</td><td class="cny-cell">${fmtCNY(h.cny)}</td><td>${chg}</td>`;
+      body.appendChild(tr);
+    });
+    if(!rows.length) body.innerHTML=`<tr><td colspan="5" class="empty">暂无历史记录，先去查询一次吧</td></tr>`;
+  }
+
+  function csvCell(v){ const s=String(v==null?"":v); return '"'+s.replace(/"/g,'""')+'"'; }
+  let lastTSV = "";
+  function downloadCSV(rows, name){
+    const csv="\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+    // TSV 备用内容：可直接粘贴进 Excel / WPS，且不受 download 属性限制
+    lastTSV=rows.map(r=>r.map(v=>String(v==null?"":v).replace(/[\t\r\n]/g," ")).join("\t")).join("\r\n");
+    const filename=name+"_"+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".csv";
+    // 使用 data URI 而非 blob URL：file:// 下 blob:null 会被当作导航目标，
+    // 且提前 revoke 会导致 ERR_FILE_NOT_FOUND。data URI 无此问题。
+    const a=document.createElement("a");
+    a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv);
+    a.download=filename; a.style.display="none";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    // 显示备用通道：若浏览器未自动下载，可复制表格内容
+    const fb=document.getElementById("downloadFallback");
+    if(fb){ fb.classList.add("show"); clearTimeout(fb._t); fb._t=setTimeout(()=>fb.classList.remove("show"),8000); }
+  }
+  function copyTSV(){
+    if(!lastTSV) return;
+    const done=()=>{ const b=document.getElementById("copyTSVBtn"); const o=b.textContent; b.textContent="✅ 已复制，去 Excel 粘贴"; setTimeout(()=>b.textContent=o,2000); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lastTSV).then(done).catch(fallbackCopy);
+    } else fallbackCopy();
+    function fallbackCopy(){
+      const ta=document.createElement("textarea"); ta.value=lastTSV; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");done();}catch(e){alert("复制失败，请长按照片手动复制");}
+      document.body.removeChild(ta);
+    }
+  }
+  function exportCSV(type){
+    if(type==="global"){
+      const rows=globalRows.filter(r=>!r.error).map(r=>[regionLabel(r.code),r.code,r.currency,r.list,fmtMoney(r.list,r.currency,r.code),toCNY(r.list,r.currency)?.toFixed(2)||"",fmtDate(r.lastModified)]);
+      downloadCSV([["地区","代码","货币","标价数值","官方标价","折合人民币","数据更新"],...rows],"Minecraft全球价格");
+    } else if(type==="multi"){
+      const rows=multiRows.filter(r=>!r.error).map(r=>[regionLabel(r.code),r.code,r.currency,r.list,fmtMoney(r.list,r.currency,r.code),toCNY(r.list,r.currency)?.toFixed(2)||"",fmtDate(r.lastModified)]);
+      downloadCSV([["地区","代码","货币","标价数值","官方标价","折合人民币","数据更新"],...rows],"Minecraft多区比价");
+    } else if(type==="history"){
+      const rows=getHistory().map(h=>[fmtDate(h.t),regionLabel(h.code),h.code,h.currency,h.list,fmtCNY(h.cny)]);
+      downloadCSV([["查询时间","地区","代码","货币","标价数值","折合人民币"],...rows],"Minecraft价格历史");
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
